@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>मेवाड़ जनवाणी न्यूज़ स्टूडियो</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background: #070b14; color: #fff; overflow-x: hidden; padding-bottom: 80px; }
+
+        .app-bar {
+            background: linear-gradient(90deg, #b30000, #7a0000);
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #ffd700;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .app-bar h1 { font-size: 1.05rem; color: #fff; display: flex; align-items: center; gap: 6px; }
+        .live-tag {
+            background: #ff0000;
+            color: #fff;
+            padding: 2px 7px;
+            border-radius: 3px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse { 50% { opacity: 0.3; } }
+        .save-indicator { font-size: 0.75rem; color: #4ade80; font-weight: bold; }
+
+        .stage-box {
+            width: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 6px;
+        }
+        .tv-screen {
+            width: 100%;
+            max-width: 850px;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #ffd700;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+        }
+
+        .tv-screen:fullscreen, .tv-screen:-webkit-full-screen {
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: 100vw !important;
+            border: none !important;
+            border-radius: 0 !important;
+        }
+
+        /* TOP HEADLINE */
+        .top-headline-strip {
+            height: 14%;
+            flex-shrink: 0;
+            background: linear-gradient(90deg, #c40000, #800000);
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            position: relative;
+            border-bottom: 2px solid #ffd700;
+            z-index: 20;
+        }
+        .top-headline-marquee {
+            flex: 1;
+            overflow: hidden;
+            white-space: nowrap;
+            margin-right: 95px;
+            position: relative;
+        }
+        .top-headline-text {
+            display: inline-block;
+            font-size: clamp(12px, 2.3vw, 22px);
+            font-weight: 800;
+            color: #ffffff;
+            white-space: nowrap;
+            text-shadow: 1px 1px 3px #000;
+            animation: scroll-top 35s linear infinite;
+        }
+        @keyframes scroll-top {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* LOGO */
+        .channel-logo-frame {
+            height: 165%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #ffd700;
+            position: absolute;
+            right: 10px;
+            top: -2px;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.9);
+            padding: 1px;
+        }
+        .channel-logo-frame img, .channel-logo-frame canvas { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            border-radius: 50%;
+        }
+
+        /* VIDEO AREA (object-fit: contain ताकि पूरा वीडियो दिखे) */
+        .video-stage {
+            height: 66%;
+            flex-shrink: 0;
+            position: relative;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        #masterVideoPlayer {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: block;
+            background: #000;
+        }
+
+        .city-box-small {
+            position: absolute;
+            top: 6px;
+            left: 8px;
+            background: rgba(180, 0, 0, 0.9);
+            border-left: 3px solid #ffd700;
+            color: #fff;
+            padding: 2px 7px;
+            font-size: clamp(9px, 1.2vw, 11px);
+            font-weight: 800;
+            border-radius: 2px;
+            z-index: 10;
+        }
+
+        .reporter-tag-small {
+            position: absolute;
+            bottom: 6px;
+            left: 8px;
+            background: rgba(11, 31, 58, 0.95);
+            border: 1.5px solid #ffd700;
+            border-radius: 3px;
+            padding: 2px 8px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .reporter-role-tag {
+            color: #ffd700;
+            font-size: clamp(8px, 1.1vw, 10px);
+            font-weight: 800;
+        }
+        .reporter-name-tag {
+            color: #ffffff;
+            font-size: clamp(9px, 1.3vw, 12px);
+            font-weight: 900;
+        }
+
+        .rec-active-badge {
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #dc2626;
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            border: 1.5px solid #fff;
+            z-index: 30;
+            animation: pulse 1s infinite;
+        }
+
+        /* BREAKING */
+        .breaking-bar {
+            height: 10%;
+            flex-shrink: 0;
+            background: linear-gradient(90deg, #ffd700, #f59e0b);
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            border-top: 2px solid #ffd700;
+            z-index: 10;
+            overflow: hidden;
+        }
+        .breaking-badge {
+            background: #b30000;
+            color: #fff;
+            font-size: clamp(8px, 1.1vw, 11px);
+            font-weight: 900;
+            padding: 1px 5px;
+            border-radius: 2px;
+            margin-right: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .breaking-marquee {
+            flex: 1;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+        }
+        .breaking-text {
+            display: inline-block;
+            color: #000;
+            font-weight: 900;
+            font-size: clamp(11px, 1.6vw, 15px);
+            white-space: nowrap;
+            animation: scroll-breaking 22s linear infinite;
+        }
+        @keyframes scroll-breaking {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* TICKER */
+        .ticker-bar {
+            height: 10%;
+            flex-shrink: 0;
+            background: #0b1f3a;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            padding: 0 8px;
+            border-top: 1.5px solid #38bdf8;
+            z-index: 10;
+        }
+        .ticker-inner {
+            white-space: nowrap;
+            display: inline-block;
+            font-size: clamp(10px, 1.5vw, 14px);
+            color: #ffffff;
+            font-weight: 800;
+            animation: scroll-bottom 24s linear infinite;
+        }
+        @keyframes scroll-bottom {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* ACTIONS */
+        .screen-top-actions {
+            width: 100%;
+            max-width: 850px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .btn-ai-auto-rec {
+            grid-column: span 2;
+            background: linear-gradient(90deg, #dc2626, #b91c1c);
+            color: #fff;
+            font-weight: 900;
+            font-size: 1.05rem;
+            padding: 14px;
+            border-radius: 8px;
+            border: 2px solid #fecaca;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+        }
+        .btn-rec-stop {
+            background: #16a34a;
+            color: #fff;
+            font-weight: 900;
+            font-size: 0.95rem;
+            padding: 12px;
+            border-radius: 6px;
+            border: 2px solid #86efac;
+            cursor: pointer;
+        }
+        .btn-speak-only {
+            background: #0284c7;
+            color: #fff;
+            font-weight: 900;
+            font-size: 0.95rem;
+            padding: 12px;
+            border-radius: 6px;
+            border: 2px solid #38bdf8;
+            cursor: pointer;
+        }
+        .btn-landscape-mode {
+            grid-column: span 2;
+            background: #eab308;
+            color: #000;
+            font-weight: 900;
+            font-size: 1rem;
+            padding: 13px;
+            border-radius: 8px;
+            border: 2px solid #fef08a;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* RESULT SAVE CARD */
+        #safeSaveCard {
+            display: none;
+            width: 100%;
+            max-width: 850px;
+            background: #0f172a;
+            border: 2px solid #4ade80;
+            border-radius: 8px;
+            padding: 14px;
+            margin-top: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+            text-align: center;
+        }
+        #resultPreviewVideo {
+            width: 100%;
+            max-height: 260px;
+            border-radius: 6px;
+            border: 2px solid #4ade80;
+            background: #000;
+            margin: 10px 0;
+        }
+        .btn-action-share {
+            display: block;
+            width: 100%;
+            background: #25d366;
+            color: #000;
+            font-weight: 900;
+            font-size: 1.05rem;
+            padding: 14px;
+            border-radius: 8px;
+            border: 2px solid #86efac;
+            margin-bottom: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.4);
+        }
+        .btn-action-download {
+            display: block;
+            width: 100%;
+            background: #0284c7;
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.98rem;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #38bdf8;
+            margin-bottom: 8px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .controls-container {
+            padding: 12px;
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .multi-video-card {
+            background: #1e293b;
+            border: 2px solid #38bdf8;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .slot-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .btn-slot-card {
+            background: #0f172a;
+            border: 2px dashed #38bdf8;
+            color: #38bdf8;
+            padding: 10px 4px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: block;
+        }
+        .btn-slot-card.loaded {
+            border: 2px solid #4ade80;
+            background: #064e3b;
+            color: #4ade80;
+        }
+        .btn-slot-card.active {
+            border-color: #ffd700;
+            box-shadow: 0 0 10px #ffd700;
+            color: #fff;
+        }
+
+        .voice-upload-box {
+            background: #14284b;
+            border: 2px solid #38bdf8;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .main-script-card {
+            background: #1e293b;
+            border: 1.5px solid #334155;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        .main-script-card textarea {
+            background: #0f172a;
+            border: 1.5px solid #0284c7;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            padding: 10px;
+            border-radius: 6px;
+            width: 100%;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .form-group { margin-bottom: 10px; }
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 9px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: #fff;
+            font-size: 0.92rem;
+        }
+
+        .upload-card {
+            background: #1e293b;
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .custom-file-btn {
+            background: #334155;
+            color: #fff;
+            padding: 9px 16px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            display: inline-block;
+            cursor: pointer;
+            border: 1px solid #475569;
+            font-weight: bold;
+            margin-top: 6px;
+        }
+
+        #recCanvas { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="app-bar">
+        <h1>मेवाड़ जनवाणी न्यूज़ <span class="live-tag">● LIVE</span></h1>
+        <div id="saveToast" class="save-indicator">✓ सुरक्षित सेव है</div>
+    </div>
+
+    <div class="stage-box">
+        <div class="tv-screen" id="tvScreen">
+            <div class="rec-active-badge" id="recBadge">🔴 REC <span id="recTimer">00:00</span></div>
+
+            <!-- Top Headline -->
+            <div class="top-headline-strip">
+                <div class="top-headline-marquee">
+                    <span class="top-headline-text" id="dispHeadline">चित्तौड़गढ़: बेगूं क्षेत्र में प्रशासन की बड़ी कार्रवाई</span>
+                </div>
+                
+                <div class="channel-logo-frame" id="logoContainer">
+                    <img id="dispLogo" src="" alt="MJN Logo" style="display:none;">
+                    <canvas id="defaultLogoCanvas" width="120" height="120"></canvas>
+                </div>
+            </div>
+
+            <!-- Video Stage: 100% फुल-व्यू प्लेयर -->
+            <div class="video-stage" id="videoStage">
+                <video id="masterVideoPlayer" playsinline webkit-playsinline autoplay muted></video>
+
+                <div class="city-box-small" id="dispCity">बेगूं (चित्तौड़गढ़)</div>
+                <div class="reporter-tag-small">
+                    <span class="reporter-role-tag">संवाददाता:</span>
+                    <span class="reporter-name-tag" id="dispReporter">दुर्गालाल पालीवाल</span>
+                </div>
+            </div>
+
+            <!-- Breaking -->
+            <div class="breaking-bar">
+                <span class="breaking-badge">ब्रेकिंग</span>
+                <div class="breaking-marquee">
+                    <span class="breaking-text" id="dispBreaking">मेवाड़ क्षेत्र की ताज़ा खबरें सीधे ग्राउंड से, जनता की आवाज़</span>
+                </div>
+            </div>
+
+            <!-- Bottom Ticker -->
+            <div class="ticker-bar">
+                <div class="ticker-inner" id="dispTicker">मेवाड़ जनवाणी न्यूज़ बेगूं-रावतभाटा-चित्तौड़गढ़ | ताज़ा समाचार और वीडियो अपडेट्स</div>
+            </div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="screen-top-actions">
+            <button class="btn-landscape-mode" onclick="toggle16x9LandscapeFullscreen()">
+                ⛶ 16:9 स्क्रीन को आड़ा (Landscape) करें
+            </button>
+
+            <button class="btn-ai-auto-rec" id="btnAutoStart" onclick="startNewsBroadcast()">
+                🔴 रिकॉर्डिंग शुरू करें (क्रमवार 1 ➔ 2 ➔ 3)
+            </button>
+
+            <button class="btn-speak-only" onclick="playLiveSpeechOnly()">
+                🔊 केवल AI आवाज़ सुनें
+            </button>
+            <button class="btn-rec-stop" id="btnStopRec" onclick="stopBroadcast()">
+                ⏹️ रिकॉर्डिंग रोकें & सेव करें
+            </button>
+        </div>
+
+        <!-- RESULT CARD -->
+        <div id="safeSaveCard">
+            <div style="font-weight:900; color:#4ade80; font-size:1.1rem;" id="resultDurationText">▶️ तैयार न्यूज़ वीडियो (गैलरी / यूट्यूब हेतु स्वीकृत):</div>
+            <video id="resultPreviewVideo" controls playsinline></video>
+            
+            <button class="btn-action-share" onclick="saveDirectToGalleryOrShare()">
+                📲 गैलरी में सेव करें / सीधे व्हाट्सएप-यूट्यूब पर भेजें
+            </button>
+            <button class="btn-action-download" onclick="forceApkDownload()">
+                📥 डाउनलोड फ़ाइल (डाउनलोड्स फ़ोल्डर में)
+            </button>
+        </div>
+    </div>
+
+    <!-- Hidden Rendering Canvas & Audio Engine -->
+    <canvas id="recCanvas" width="854" height="480"></canvas>
+    <audio id="externalVoicePlayer" playsinline style="display:none;"></audio>
+
+    <div class="controls-container">
+        <!-- वीडियो स्लॉट -->
+        <div class="multi-video-card">
+            <h4 style="color:#38bdf8; font-size:0.95rem; margin-bottom:4px;">🎬 वीडियो क्लिप्स चुनें (पूरा वीडियो फ्रेम सहित)</h4>
+            <div style="font-size:0.78rem; color:#cbd5e1;">
+                नीचे दिए गए बटनों पर टैप करके गैलरी से क्लिप 1, क्लिप 2 और क्लिप 3 चुनें। पूरा वीडियो बिना कटे साफ़ दिखाई देगा:
+            </div>
+            
+            <div class="slot-grid">
+                <label class="btn-slot-card" id="lblSlot0" for="slotInput0">
+                    📁 1. पहली क्लिप
+                    <input type="file" id="slotInput0" accept="video/mp4,video/*" style="display:none;" onchange="loadDirectSlot(0, event)">
+                </label>
+                <label class="btn-slot-card" id="lblSlot1" for="slotInput1">
+                    📁 2. दूसरी क्लिप
+                    <input type="file" id="slotInput1" accept="video/mp4,video/*" style="display:none;" onchange="loadDirectSlot(1, event)">
+                </label>
+                <label class="btn-slot-card" id="lblSlot2" for="slotInput2">
+                    📁 3. तीसरी क्लिप
+                    <input type="file" id="slotInput2" accept="video/mp4,video/*" style="display:none;" onchange="loadDirectSlot(2, event)">
+                </label>
+            </div>
+            <div id="slotStatus" style="font-size:0.82rem; color:#ffd700; margin-top:8px; font-weight:bold;">
+                स्थिति: क्लिप्स सेलेक्ट करें...
+            </div>
+        </div>
+
+        <!-- MP3 AI VOICE BOX -->
+        <div class="voice-upload-box">
+            <div style="font-size:0.95rem; font-weight:800; color:#38bdf8;">🎙️ MP3 AI वॉइस जोड़ें (गैलरी से ऑडियो)</div>
+            <div style="font-size:0.78rem; color:#cbd5e1; margin-top:3px;">
+                गैलरी से MP3 वॉइस फ़ाइल चुनें:
+            </div>
+            <div style="margin-top:8px;">
+                <label class="custom-file-btn" for="voiceFileAttach" style="background:#0284c7; border-color:#38bdf8;">
+                    🎵 गैलरी से MP3 आवाज़ चुनें
+                </label>
+                <input type="file" id="voiceFileAttach" accept="audio/*" style="display:none;" onchange="loadExternalVoice(event)">
+                <span id="voiceAttachStatus" style="font-size:0.85rem; color:#facc15; font-weight:bold; margin-left:8px;">
+                    ● कोई MP3 नहीं चुनी गई
+                </span>
+            </div>
+        </div>
+
+        <!-- LOGO EDIT -->
+        <div class="upload-card">
+            <label style="font-size:0.9rem; font-weight:bold; color:#ffd700;">🔘 चैनल का लोगो बदलें (गैलरी से)</label>
+            <div style="font-size:0.75rem; color:#94a3b8; margin-top:2px;">(एक बार चुनने पर यह हमेशा के लिए सेव रहेगा)</div>
+            <label class="custom-file-btn" for="fileLogo" style="background:#b30000; border-color:#ffd700;">लोगो फ़ाइल चुनें</label>
+            <input type="file" id="fileLogo" accept="image/*" style="display:none;" onchange="uploadLogo(event)">
+        </div>
+
+        <!-- SCRIPT -->
+        <div class="main-script-card">
+            <div style="color:#38bdf8; font-size:0.92rem; font-weight:800; margin-bottom:6px;">🎙️ मुख्य न्यूज़ स्क्रिप्ट</div>
+            <textarea id="inMainScript" rows="5" oninput="saveAndRefresh()">चित्तौड़गढ़ जिले के बेगूं क्षेत्र से इस वक्त की बड़ी खबर सामने आ रही है। प्रशासन और पुलिस की संयुक्त टीम ने क्षेत्र में सख्त कार्रवाई की है। वरिष्ठ अधिकारियों ने स्थिति का जायजा लेते हुए आवश्यक निर्देश जारी किए हैं। सुनिए मामले पर अधिकारियों का क्या कहना है।</textarea>
+        </div>
+
+        <!-- TEXT CONTROLS -->
+        <div class="form-group">
+            <label>1. मुख्य हेडलाइन (लाल पट्टी)</label>
+            <input type="text" id="inHeadline" value="चित्तौड़गढ़: बेगूं क्षेत्र में प्रशासन की बड़ी कार्रवाई" oninput="saveAndRefresh()">
+        </div>
+        <div class="form-group">
+            <label>2. शहर का नाम</label>
+            <input type="text" id="inCity" value="बेगूं (चित्तौड़गढ़)" oninput="saveAndRefresh()">
+        </div>
+        <div class="form-group">
+            <label>3. रिपोर्टर का नाम</label>
+            <input type="text" id="inReporter" value="दुर्गालाल पालीवाल" oninput="saveAndRefresh()">
+        </div>
+        <div class="form-group">
+            <label>4. ब्रेकिंग पट्टी (पीली पट्टी)</label>
+            <textarea id="inBreaking" rows="2" oninput="saveAndRefresh()">मेवाड़ क्षेत्र की ताज़ा खबरें सीधे ग्राउंड से, जनता की आवाज़</textarea>
+        </div>
+        <div class="form-group">
+            <label>5. टिकर (नीली पट्टी)</label>
+            <textarea id="inTicker" rows="2" oninput="saveAndRefresh()">मेवाड़ जनवाणी न्यूज़ बेगूं-रावतभाटा-चित्तौड़गढ़ | ताज़ा समाचार और वीडियो अपडेट्स</textarea>
+        </div>
+    </div>
+
+    <script>
+        let playlist = [null, null, null];
+        let currentIndex = 0;
+        let isLoopRunning = false;
+        let isAISpeaking = false;
+        let hasCustomVoice = false;
+        let renderTimer = null;
+        let isTransitioning = false;
+        let lastDrawnSource = null;
+
+        let topScrollX = 854;
+        let breakingScrollX = 854;
+        let tickerScrollX = 854;
+
+        let audioCtx = null;
+        let audioDest = null;
+        let masterVidGain = null;
+        let voiceGainNode = null;
+
+        function drawDefaultBrandLogo() {
+            const c = document.getElementById('defaultLogoCanvas');
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, 120, 120);
+
+            ctx.beginPath();
+            ctx.arc(60, 60, 56, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#ea580c";
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(60, 60, 52, 0, Math.PI * 2);
+            ctx.fillStyle = "#fef08a";
+            ctx.fill();
+
+            ctx.fillStyle = "#dc2626";
+            ctx.beginPath();
+            ctx.moveTo(15, 66);
+            ctx.quadraticCurveTo(60, 58, 105, 66);
+            ctx.lineTo(102, 82);
+            ctx.quadraticCurveTo(60, 74, 18, 82);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 15px 'Segoe UI', sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("मेवाड़", 60, 78);
+
+            ctx.fillStyle = "#1e3a8a";
+            ctx.beginPath();
+            ctx.moveTo(18, 82);
+            ctx.quadraticCurveTo(60, 76, 102, 82);
+            ctx.lineTo(98, 98);
+            ctx.quadraticCurveTo(60, 92, 22, 98);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 13px 'Segoe UI', sans-serif";
+            ctx.fillText("जनवाणी", 60, 94);
+
+            ctx.fillStyle = "#b91c1c";
+            ctx.fillRect(40, 99, 40, 14);
+            ctx.fillStyle = "#fde047";
+            ctx.font = "bold 9px sans-serif";
+            ctx.fillText("न्यूज़ LIVE", 60, 110);
+        }
+
+        async function ensureAudioEngine() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                await audioCtx.resume();
+            }
+            if (!audioDest) {
+                audioDest = audioCtx.createMediaStreamDestination();
+
+                const vid = document.getElementById('masterVideoPlayer');
+                try {
+                    const src = audioCtx.createMediaElementSource(vid);
+                    masterVidGain = audioCtx.createGain();
+                    masterVidGain.gain.value = 0;
+                    src.connect(masterVidGain);
+                    masterVidGain.connect(audioDest);
+                    masterVidGain.connect(audioCtx.destination);
+                } catch(e) {}
+
+                const vAudio = document.getElementById('externalVoicePlayer');
+                try {
+                    const vSrc = audioCtx.createMediaElementSource(vAudio);
+                    voiceGainNode = audioCtx.createGain();
+                    voiceGainNode.gain.value = 1.0;
+                    vSrc.connect(voiceGainNode);
+                    voiceGainNode.connect(audioDest);
+                    voiceGainNode.connect(audioCtx.destination);
+                } catch(e) {}
+            }
+            return audioDest;
+        }
+
+        function loadDirectSlot(index, e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const url = URL.createObjectURL(file);
+            playlist[index] = { url, name: file.name, file: file };
+
+            const lbl = document.getElementById(`lblSlot${index}`);
+            lbl.classList.add('loaded');
+            lbl.innerText = `✓ क्लिप ${index + 1} सेट`;
+
+            const loadedCount = playlist.filter(Boolean).length;
+            document.getElementById('slotStatus').innerText = `कुल क्लिप्स लोड: ${loadedCount} (क्रमवार तैयार)`;
+
+            if (index === 0 || loadedCount === 1) {
+                playCurrentClip(index);
+            }
+        }
+
+        function loadExternalVoice(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const url = URL.createObjectURL(file);
+            const vPlayer = document.getElementById('externalVoicePlayer');
+            vPlayer.src = url;
+            vPlayer.load();
+            hasCustomVoice = true;
+
+            const status = document.getElementById('voiceAttachStatus');
+            status.innerText = `✓ MP3 सेट: ${file.name}`;
+            status.style.color = "#4ade80";
+
+            const curVid = document.getElementById('masterVideoPlayer');
+            if (curVid && curVid.src && curVid.paused) {
+                curVid.play().catch(()=>{});
+            }
+        }
+
+        function toggle16x9LandscapeFullscreen() {
+            const elem = document.getElementById('tvScreen');
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen();
+                } else if (elem.webkitRequestFullscreen) {
+                    elem.webkitRequestFullscreen();
+                }
+                if (screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock('landscape').catch(() => {});
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+                if (screen.orientation && screen.orientation.unlock) {
+                    screen.orientation.unlock();
+                }
+            }
+        }
+
+        function applyAudioLevel() {
+            if (!audioCtx || !masterVidGain) return;
+            const vid = document.getElementById('masterVideoPlayer');
+
+            if (isAISpeaking) {
+                vid.muted = true;
+                masterVidGain.gain.setValueAtTime(0, audioCtx.currentTime);
+            } else {
+                vid.muted = false;
+                masterVidGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+            }
+        }
+
+        function playCurrentClip(index) {
+            const valid = playlist.filter(Boolean);
+            if (valid.length === 0) return;
+
+            currentIndex = index;
+            isTransitioning = false;
+
+            for (let i = 0; i < 3; i++) {
+                const l = document.getElementById(`lblSlot${i}`);
+                if (l) {
+                    if (i === index) l.classList.add('active');
+                    else l.classList.remove('active');
+                }
+            }
+
+            const item = playlist[index];
+            if (!item) {
+                advanceToNextClip();
+                return;
+            }
+
+            const vid = document.getElementById('masterVideoPlayer');
+            vid.src = item.url;
+            vid.currentTime = 0;
+            vid.muted = isAISpeaking;
+
+            vid.onended = () => {
+                advanceToNextClip();
+            };
+
+            vid.ontimeupdate = () => {
+                if (vid.duration && !isTransitioning) {
+                    if (vid.currentTime >= vid.duration - 0.25) {
+                        isTransitioning = true;
+                        advanceToNextClip();
+                    }
+                }
+            };
+
+            const p = vid.play();
+            if (p !== undefined) {
+                p.catch(() => {
+                    vid.muted = true;
+                    vid.play().then(() => { applyAudioLevel(); }).catch(()=>{});
+                });
+            }
+        }
+
+        function advanceToNextClip() {
+            let next = currentIndex + 1;
+            while (next < 3 && !playlist[next]) {
+                next++;
+            }
+
+            if (next >= 3) {
+                next = 0;
+                while (next < 3 && !playlist[next]) {
+                    next++;
+                }
+            }
+
+            if (playlist[next]) {
+                playCurrentClip(next);
+            }
+        }
+
+        function playLiveSpeechOnly() {
+            if (hasCustomVoice) {
+                const vAudio = document.getElementById('externalVoicePlayer');
+                vAudio.currentTime = 0;
+                vAudio.play();
+                return;
+            }
+
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+
+            const text = document.getElementById('inMainScript').value;
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'hi-IN';
+            utter.rate = 1.05;
+
+            const first = playlist.findIndex(Boolean);
+            if (first !== -1) {
+                playCurrentClip(first);
+            }
+
+            isAISpeaking = true;
+            applyAudioLevel();
+
+            utter.onend = () => {
+                isAISpeaking = false;
+                applyAudioLevel();
+            };
+
+            utter.onerror = () => {
+                isAISpeaking = false;
+                applyAudioLevel();
+            };
+
+            window.speechSynthesis.speak(utter);
+        }
+
+        // ================= 00:00 यूट्यूब बग फिक्सर =================
+        function makeWebmSeekableAndSetDuration(blob, durationMs) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const buffer = e.target.result;
+                    const u8 = new Uint8Array(buffer);
+                    const view = new DataView(buffer);
+
+                    let durationPatched = false;
+                    for (let i = 0; i < Math.min(u8.length - 11, 65536); i++) {
+                        if (u8[i] === 0x44 && u8[i+1] === 0x89) {
+                            if (u8[i+2] === 0x88) {
+                                view.setFloat64(i + 3, durationMs, false);
+                                durationPatched = true;
+                                break;
+                            } else if (u8[i+2] === 0x84) {
+                                view.setFloat32(i + 3, durationMs, false);
+                                durationPatched = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!durationPatched) {
+                        for (let i = 0; i < Math.min(u8.length - 12, 16384); i++) {
+                            if (u8[i] === 0x15 && u8[i+1] === 0x49 && u8[i+2] === 0xA9 && u8[i+3] === 0x66) {
+                                const durationChunk = new Uint8Array([0x44, 0x89, 0x88, 0, 0, 0, 0, 0, 0, 0, 0]);
+                                const dv = new DataView(durationChunk.buffer);
+                                dv.setFloat64(3, durationMs, false);
+
+                                const insertPos = i + 12;
+                                const newBuffer = new Uint8Array(u8.length + 11);
+                                newBuffer.set(u8.subarray(0, insertPos), 0);
+                                newBuffer.set(durationChunk, insertPos);
+                                newBuffer.set(u8.subarray(insertPos), insertPos + 11);
+
+                                resolve(new Blob([newBuffer], { type: 'video/webm' }));
+                                return;
+                            }
+                        }
+                    }
+
+                    resolve(new Blob([buffer], { type: 'video/webm' }));
+                };
+                reader.readAsArrayBuffer(blob);
+            });
+        }
+
+        // ================= रेंडरिंग और रिकॉर्डिंग =================
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let recSeconds = 0;
+        let timerInterval = null;
+        let finalVideoBlob = null;
+        let finalVideoFile = null;
+        let recordStartTime = 0;
+
+        async function startNewsBroadcast() {
+            const dest = await ensureAudioEngine();
+            document.getElementById('safeSaveCard').style.display = 'none';
+            recordedChunks = [];
+            finalVideoBlob = null;
+            isLoopRunning = true;
+
+            const btn = document.getElementById('btnAutoStart');
+            btn.innerHTML = "⏳ वीडियो शुरू हो रहा है...";
+
+            const first = playlist.findIndex(Boolean);
+            if (first !== -1) {
+                playCurrentClip(first);
+            }
+
+            const canvas = document.getElementById('recCanvas');
+            const ctx = canvas.getContext('2d');
+            const canvasStream = canvas.captureStream(25);
+
+            const recordStream = new MediaStream();
+            canvasStream.getVideoTracks().forEach(t => recordStream.addTrack(t));
+
+            if (dest && dest.stream) {
+                dest.stream.getAudioTracks().forEach(t => recordStream.addTrack(t));
+            }
+
+            let mimeType = 'video/webm;codecs=vp8,opus';
+            if (!MediaRecorder.isTypeSupported(mimeType)) {
+                mimeType = 'video/webm';
+            }
+
+            try {
+                mediaRecorder = new MediaRecorder(recordStream, {
+                    mimeType: mimeType,
+                    videoBitsPerSecond: 2500000
+                });
+            } catch (e) {
+                mediaRecorder = new MediaRecorder(recordStream);
+            }
+
+            mediaRecorder.ondataavailable = function(e) {
+                if (e.data && e.data.size > 0) {
+                    recordedChunks.push(e.data);
+                }
+            };
+
+            mediaRecorder.onstop = async function() {
+                clearInterval(renderTimer);
+                clearInterval(timerInterval);
+
+                const totalDuration = Date.now() - recordStartTime;
+                const rawBlob = new Blob(recordedChunks, { type: 'video/webm' });
+
+                finalVideoBlob = await makeWebmSeekableAndSetDuration(rawBlob, totalDuration);
+
+                const fileName = `MJN_News_${Date.now()}.webm`;
+                finalVideoFile = new File([finalVideoBlob], fileName, { type: 'video/webm' });
+
+                const blobUrl = URL.createObjectURL(finalVideoBlob);
+
+                const previewVid = document.getElementById('resultPreviewVideo');
+                previewVid.src = blobUrl;
+                previewVid.muted = false;
+                previewVid.load();
+
+                const totalSecs = Math.round(totalDuration / 1000);
+                const m = String(Math.floor(totalSecs / 60)).padStart(2, '0');
+                const s = String(totalSecs % 60).padStart(2, '0');
+                document.getElementById('resultDurationText').innerText = `▶️ तैयार वीडियो (अवधि: 00:00 / ${m}:${s}) - यूट्यूब हेतु स्वीकृत:`;
+
+                document.getElementById('safeSaveCard').style.display = 'block';
+                document.getElementById('recBadge').style.display = 'none';
+                btn.innerHTML = "🔴 रिकॉर्डिंग शुरू करें (क्रमवार 1 ➔ 2 ➔ 3)";
+
+                document.getElementById('safeSaveCard').scrollIntoView({ behavior: 'smooth' });
+
+                setTimeout(() => {
+                    previewVid.play().catch(()=>{});
+                }, 400);
+            };
+
+            const vid = document.getElementById('masterVideoPlayer');
+            const logoImg = document.getElementById('dispLogo');
+            const defaultLogoC = document.getElementById('defaultLogoCanvas');
+            const targetX = 0;
+            const targetY = 50;
+            const targetW = canvas.width;
+            const targetH = canvas.height - 110;
+
+            const initiateRecording = () => {
+                if (mediaRecorder.state === 'recording') return;
+                mediaRecorder.start(1000);
+                recordStartTime = Date.now();
+                recSeconds = 0;
+                document.getElementById('recBadge').style.display = 'flex';
+                btn.innerHTML = "🔴 रिकॉर्डिंग चालू है...";
+
+                timerInterval = setInterval(() => {
+                    recSeconds++;
+                    const mins = String(Math.floor(recSeconds / 60)).padStart(2, '0');
+                    const secs = String(recSeconds % 60).padStart(2, '0');
+                    document.getElementById('recTimer').innerText = `${mins}:${secs}`;
+                }, 1000);
+
+                if (hasCustomVoice) {
+                    const vAudio = document.getElementById('externalVoicePlayer');
+                    isAISpeaking = true;
+                    applyAudioLevel();
+                    vAudio.currentTime = 0;
+                    vAudio.play().catch(()=>{});
+                    vAudio.onended = () => {
+                        isAISpeaking = false;
+                        applyAudioLevel();
+                    };
+                } else {
+                    playLiveSpeechOnly();
+                }
+            };
+
+            if (vid.readyState >= 2) {
+                initiateRecording();
+            } else {
+                vid.onplaying = initiateRecording;
+                setTimeout(initiateRecording, 1200);
+            }
+
+            renderTimer = setInterval(() => {
+                if (!isLoopRunning) return;
+
+                const curVid = document.getElementById('masterVideoPlayer');
+
+                // 100% फुल-व्यू फिटिंग (कोई हिस्सा ऊपर-नीचे नहीं कटेगा)
+                const renderFit = (media, mw, mh) => {
+                    ctx.fillStyle = "#000000";
+                    ctx.fillRect(targetX, targetY, targetW, targetH);
+
+                    const videoRatio = mw / mh;
+                    const stageRatio = targetW / targetH;
+                    let drawW, drawH, drawX, drawY;
+
+                    if (videoRatio > stageRatio) {
+                        drawW = targetW;
+                        drawH = targetW / videoRatio;
+                        drawX = targetX;
+                        drawY = targetY + (targetH - drawH) / 2;
+                    } else {
+                        drawH = targetH;
+                        drawW = targetH * videoRatio;
+                        drawX = targetX + (targetW - drawW) / 2;
+                        drawY = targetY;
+                    }
+
+                    ctx.drawImage(media, drawX, drawY, drawW, drawH);
+                };
+
+                if (curVid && curVid.readyState >= 2) {
+                    lastDrawnSource = curVid;
+                    renderFit(curVid, curVid.videoWidth || 16, curVid.videoHeight || 9);
+                } else if (lastDrawnSource) {
+                    renderFit(lastDrawnSource, lastDrawnSource.videoWidth || 16, lastDrawnSource.videoHeight || 9);
+                }
+
+                // 1. टॉप पट्टी
+                ctx.fillStyle = "#b30000";
+                ctx.fillRect(0, 0, canvas.width, 50);
+
+                const topText = document.getElementById('inHeadline').value;
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 20px sans-serif";
+                ctx.fillText(topText, topScrollX, 33);
+                topScrollX -= 2;
+                if (topScrollX < -ctx.measureText(topText).width - 50) {
+                    topScrollX = canvas.width;
+                }
+
+                // 2. लोगो रेंडरिंग
+                try {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(canvas.width - 40, 26, 26, 0, Math.PI * 2);
+                    ctx.clip();
+                    if (logoImg && logoImg.style.display !== 'none' && logoImg.naturalWidth) {
+                        ctx.drawImage(logoImg, canvas.width - 66, 0, 52, 52);
+                    } else {
+                        ctx.drawImage(defaultLogoC, canvas.width - 66, 0, 52, 52);
+                    }
+                    ctx.restore();
+                } catch(err){}
+
+                // 3. शहर बॉक्स
+                ctx.textAlign = "left";
+                ctx.fillStyle = "rgba(180, 0, 0, 0.9)";
+                ctx.fillRect(15, 60, 150, 24);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 13px sans-serif";
+                ctx.fillText(document.getElementById('inCity').value, 22, 77);
+
+                // 4. रिपोर्टर बॉक्स
+                ctx.fillStyle = "rgba(11, 31, 58, 0.95)";
+                ctx.fillRect(15, canvas.height - 90, 180, 24);
+                ctx.fillStyle = "#ffd700";
+                ctx.font = "bold 11px sans-serif";
+                ctx.fillText("संवाददाता: ", 22, canvas.height - 74);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillText(document.getElementById('inReporter').value, 82, canvas.height - 74);
+
+                // 5. ब्रेकिंग बार
+                ctx.fillStyle = "#ffd700";
+                ctx.fillRect(0, canvas.height - 60, canvas.width, 30);
+                ctx.fillStyle = "#b30000";
+                ctx.fillRect(5, canvas.height - 56, 60, 22);
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 12px sans-serif";
+                ctx.fillText("ब्रेकिंग", 18, canvas.height - 41);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(70, canvas.height - 60, canvas.width - 70, 30);
+                ctx.clip();
+
+                const breakingText = document.getElementById('inBreaking').value;
+                ctx.fillStyle = "#000";
+                ctx.font = "bold 15px sans-serif";
+                ctx.fillText(breakingText, breakingScrollX, canvas.height - 40);
+                breakingScrollX -= 3;
+                if (breakingScrollX < 70 - ctx.measureText(breakingText).width) {
+                    breakingScrollX = canvas.width;
+                }
+                ctx.restore();
+
+                // 6. टिकर पट्टी
+                ctx.fillStyle = "#0b1f3a";
+                ctx.fillRect(0, canvas.height - 30, canvas.width, 30);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(0, canvas.height - 30, canvas.width, 30);
+                ctx.clip();
+
+                const tickerText = document.getElementById('inTicker').value;
+                ctx.fillStyle = "#fff";
+                ctx.font = "13px sans-serif";
+                ctx.fillText(tickerText, tickerScrollX, canvas.height - 10);
+                tickerScrollX -= 2.5;
+                if (tickerScrollX < -ctx.measureText(tickerText).width) {
+                    tickerScrollX = canvas.width;
+                }
+                ctx.restore();
+            }, 40);
+        }
+
+        function stopBroadcast() {
+            isLoopRunning = false;
+            isAISpeaking = false;
+
+            if (renderTimer) clearInterval(renderTimer);
+
+            const vid = document.getElementById('masterVideoPlayer');
+            if (vid) vid.pause();
+
+            const vAudio = document.getElementById('externalVoicePlayer');
+            if (vAudio) vAudio.pause();
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+        }
+
+        async function saveDirectToGalleryOrShare() {
+            if (!finalVideoFile) {
+                alert("कृपया पहले रिकॉर्डिंग पूरी होने दें।");
+                return;
+            }
+
+            if (navigator.canShare && navigator.canShare({ files: [finalVideoFile] })) {
+                try {
+                    await navigator.share({
+                        files: [finalVideoFile],
+                        title: 'मेवाड़ जनवाणी न्यूज़',
+                        text: document.getElementById('inHeadline').value
+                    });
+                } catch (e) {
+                    if (e.name !== 'AbortError') forceApkDownload();
+                }
+            } else {
+                forceApkDownload();
+            }
+        }
+
+        function forceApkDownload() {
+            if (!finalVideoBlob) return;
+            const fileName = `MJN_News_${Date.now()}.webm`;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Data = e.target.result;
+                const a = document.createElement('a');
+                a.href = base64Data;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    alert("✓ वीडियो डाउनलोड शुरू हो गया है। कृपया गैलरी या 'Downloads' फ़ोल्डर देखें।");
+                }, 1000);
+            };
+            reader.readAsDataURL(finalVideoBlob);
+        }
+
+        function saveAndRefresh() {
+            const h = document.getElementById('inHeadline').value;
+            const c = document.getElementById('inCity').value;
+            const r = document.getElementById('inReporter').value;
+            const b = document.getElementById('inBreaking').value;
+            const t = document.getElementById('inTicker').value;
+            const s = document.getElementById('inMainScript').value;
+
+            document.getElementById('dispHeadline').innerText = h;
+            document.getElementById('dispCity').innerText = c;
+            document.getElementById('dispReporter').innerText = r;
+            document.getElementById('dispBreaking').innerText = b;
+            document.getElementById('dispTicker').innerText = t;
+
+            localStorage.setItem('mjn_cache_final', JSON.stringify({ h, c, r, b, t, s }));
+        }
+
+        function uploadLogo(e) {
+            const f = e.target.files[0];
+            if (!f) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const img = new Image();
+                img.onload = function() {
+                    const c = document.createElement('canvas');
+                    c.width = 240;
+                    c.height = 240;
+                    const ctx = c.getContext('2d');
+                    ctx.drawImage(img, 0, 0, 240, 240);
+                    const compressedData = c.toDataURL('image/jpeg', 0.82);
+
+                    const logoImg = document.getElementById('dispLogo');
+                    const defaultLogoC = document.getElementById('defaultLogoCanvas');
+                    logoImg.src = compressedData;
+                    logoImg.style.display = 'block';
+                    defaultLogoC.style.display = 'none';
+
+                    try {
+                        localStorage.setItem('mjn_logo_custom', compressedData);
+                    } catch(err) {
+                        console.warn("Storage full", err);
+                    }
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(f);
+        }
+
+        window.onload = function() {
+            drawDefaultBrandLogo();
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+
+            const saved = localStorage.getItem('mjn_cache_final');
+            if (saved) {
+                try {
+                    const d = JSON.parse(saved);
+                    if (d.h) document.getElementById('inHeadline').value = d.h;
+                    if (d.c) document.getElementById('inCity').value = d.c;
+                    if (d.r) document.getElementById('inReporter').value = d.r;
+                    if (d.b) document.getElementById('inBreaking').value = d.b;
+                    if (d.t) document.getElementById('inTicker').value = d.t;
+                    if (d.s) document.getElementById('inMainScript').value = d.s;
+                } catch(e){}
+            }
+
+            const customLogo = localStorage.getItem('mjn_logo_custom');
+            const logoImg = document.getElementById('dispLogo');
+            const defaultLogoC = document.getElementById('defaultLogoCanvas');
+            if (customLogo) {
+                logoImg.src = customLogo;
+                logoImg.style.display = 'block';
+                defaultLogoC.style.display = 'none';
+            }
+            saveAndRefresh();
+        };
+    </script>
+</body>
+</html>
